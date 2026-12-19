@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PIXEL CHRONICLES - RPG Đánh Theo Lượt</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <main class="w-full max-w-[440px] flex flex-col gap-2.5">
+
+    <!-- HEADER CHUNG -->
+    <header class="pixel-panel p-3 flex flex-col gap-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+          <div class="w-10 h-10 shrink-0 rounded bg-[#0c1220] border-2 border-[#33446b] flex items-center justify-center">
+            <svg class="w-7 h-7 pixelated" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <path d="M2 2h2v2H2zM4 4h2v2H4zM6 6h2v2H6zM8 8h2v2H8z" fill="#cbd5e1"/>
+              <path d="M12 2h2v2h-2zM10 4h2v2h-2zM8 6h2v2H8zM6 8h2v2H6z" fill="#94a3b8"/>
+              <path d="M10 10h2v2h-2zM12 12h2v2h-2zM4 10h2v2H4zM2 12h2v2H2z" fill="#fbbf24"/>
+              <path d="M7 7h2v2H7z" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h1 class="font-pixel text-[12px] text-[#fbbf24] tracking-wide truncate">PIXEL CHRONICLES</h1>
+            <p id="header-subtitle" class="text-[16px] text-slate-400 leading-tight">Sảnh Tối • RPG Đánh Theo Lượt</p>
+          </div>
+        </div>
+        <div id="save-status-badge" class="shrink-0 bg-[#0c1322] border border-emerald-500/70 rounded px-2 py-0.5 text-[13px] text-emerald-300 leading-tight whitespace-nowrap">
+          Đang tải...
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="bg-[#231942] border-2 border-[#5b3fa6] rounded px-2.5 py-1 flex items-center gap-2">
+            <span class="font-pixel text-[8px] text-purple-300">WAVE</span>
+            <span id="ui-wave" class="font-pixel text-[11px] text-white">1</span>
+          </div>
+          <div class="bg-[#1b1912] border-2 border-[#a16207] rounded px-2.5 py-1 flex items-center gap-1.5">
+            <span class="text-base leading-none">💰</span>
+            <span id="ui-gold" class="font-pixel text-[11px] text-[#fbbf24]">25</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 flex-wrap justify-end">
+          <button id="btn-back-lobby" type="button" class="hidden pixel-btn h-9 px-2 bg-[#334155] text-amber-200 text-[7px] rounded flex items-center gap-1" title="Về sảnh">
+            🏠 <span>SẢNH</span>
+          </button>
+          <button id="btn-open-media" type="button" class="pixel-btn h-9 px-2 bg-[#0e7490] text-cyan-100 text-[7px] rounded flex items-center gap-1" title="Nạp ảnh & khung hình (frame) chung">
+            🖼️ <span>FRAME</span>
+          </button>
+          <button id="btn-open-gojo-media" type="button" class="pixel-btn h-9 px-2 bg-[#4f46e5] text-cyan-100 text-[7px] rounded flex items-center gap-1" title="Nạp ảnh & GIF chiêu thức Gojo Satoru">
+            ⚡ <span>GOJO</span>
+          </button>
+          <button id="btn-open-backup" type="button" class="pixel-btn h-9 px-2 bg-[#0f766e] text-white text-[7px] rounded flex items-center gap-1" title="Lưu / Tải file Save">
+            💾 <span>SAVE</span>
+          </button>
+          <button id="btn-mute" type="button" class="pixel-btn w-9 h-9 shrink-0 bg-[#2a344d] text-white text-sm rounded flex items-center justify-center" title="Bật/Tắt âm thanh">
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: SẢNH -->
+    <section id="view-lobby" class="pixel-panel lobby-bg p-4 flex flex-col gap-3.5 min-h-[540px] justify-between">
+      <div class="flex flex-col gap-3">
+        <div class="bg-[#080c16]/95 border-2 border-[#2a3859] rounded p-3 text-center">
+          <div class="font-pixel text-[8px] text-sky-300 tracking-widest">DARK LOBBY</div>
+          <div class="font-pixel text-[12px] text-[#fbbf24] mt-1">HÀNH TRÌNH HẦM NGỤC</div>
+          <p class="text-[16px] text-slate-400 mt-1">Chọn khu vực để chiến đấu, quản lý túi đồ, nhân vật hoặc index.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="nav-battle" type="button" class="pixel-btn bg-[#b91c1c] text-white py-5 px-3 rounded flex flex-col items-center justify-center gap-2">
+            <span class="text-2xl leading-none">⚔️</span>
+            <span class="text-[9px]">CHIẾN ĐẤU</span>
+          </button>
+          <button id="nav-inventory" type="button" class="pixel-btn bg-[#92400e] text-amber-100 py-5 px-3 rounded flex flex-col items-center justify-center gap-2">
+            <span class="text-2xl leading-none">🎒</span>
+            <span class="text-[9px]">TÚI ĐỒ</span>
+          </button>
+          <button id="nav-roster" type="button" class="pixel-btn bg-[#0e7490] text-cyan-100 py-5 px-3 rounded flex flex-col items-center justify-center gap-2">
+            <span class="text-2xl leading-none">🛡️</span>
+            <span class="text-[9px]">NHÂN VẬT</span>
+          </button>
+          <button id="nav-index" type="button" class="pixel-btn bg-[#5b21b6] text-purple-100 py-5 px-3 rounded flex flex-col items-center justify-center gap-2">
+            <span class="text-2xl leading-none">📖</span>
+            <span class="text-[9px]">INDEX</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#090e1a]/95 border-2 border-[#263454] rounded p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-pixel text-[8px] text-[#fbbf24]">NHÂN VẬT HIỆN CÓ (3)</span>
+          <span class="text-[14px] text-slate-400">Chạm icon xem chỉ số &amp; đồ</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-inspect="hero" class="inspect-char-btn bg-[#0d1629] hover:bg-[#13203b] border-2 border-[#22d3ee]/70 rounded p-1.5 flex flex-col items-center gap-1 text-center transition cursor-pointer">
+            <div class="w-11 h-11 rounded bg-[#070b14] border border-[#22d3ee]/50 flex items-center justify-center overflow-hidden p-0.5">
+              <img id="lobby-hero-icon" alt="Hiệp Sĩ" class="pixelated w-full h-full object-contain" />
+            </div>
+            <div class="font-pixel text-[6.5px] text-[#67e8f9] truncate w-full">HIỆP SĨ</div>
+            <div class="text-[12px] text-slate-300 leading-none">Lv.<span id="lobby-hero-lv">1</span></div>
+          </button>
+          <button type="button" data-inspect="gojo" class="inspect-char-btn bg-[#101330] hover:bg-[#181d47] border-2 border-[#818cf8]/80 rounded p-1.5 flex flex-col items-center gap-1 text-center transition cursor-pointer">
+            <div class="w-11 h-11 rounded bg-[#070917] border border-[#818cf8]/60 flex items-center justify-center overflow-hidden p-0.5">
+              <img id="lobby-gojo-icon" alt="Gojo Satoru" class="pixelated w-full h-full object-contain" />
+            </div>
+            <div class="font-pixel text-[6.5px] text-indigo-300 truncate w-full">GOJO</div>
+            <div class="text-[12px] text-slate-300 leading-none">Lv.<span id="lobby-gojo-lv">1</span></div>
+          </button>
+          <button type="button" data-inspect="goblin" class="inspect-char-btn bg-[#190d17] hover:bg-[#261323] border-2 border-[#fb7185]/70 rounded p-1.5 flex flex-col items-center gap-1 text-center transition cursor-pointer">
+            <div class="w-11 h-11 rounded bg-[#0b070e] border border-[#fb7185]/50 flex items-center justify-center overflow-hidden p-0.5">
+              <img id="lobby-goblin-icon" alt="Goblin" class="pixelated w-full h-full object-contain" />
+            </div>
+            <div class="font-pixel text-[6.5px] text-[#fda4af] truncate w-full">GOBLIN</div>
+            <div class="text-[12px] text-slate-300 leading-none">Lv.<span id="lobby-goblin-lv">2</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: TÚI ĐỒ -->
+    <section id="view-inventory" class="hidden pixel-panel p-3.5 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-[#2a3859] pb-2">
+        <h2 class="font-pixel text-[10px] text-[#fbbf24]">🎒 TÚI ĐỒ</h2>
+        <span class="text-[16px] text-slate-300">Vàng: <b class="text-[#fbbf24]" id="inv-gold">25</b></span>
+      </div>
+      <div class="bg-[#0e1526] border-2 border-[#2e3d61] rounded p-3 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-pixel text-[8px] text-purple-300">🧪 BÌNH MÁU</div>
+          <div class="text-[15px] text-slate-400">Hồi 60% HP trong chiến đấu • Đang có: <b class="text-white" id="inv-potions">3</b></div>
+        </div>
+        <button id="inv-buy-potion" type="button" class="pixel-btn bg-[#b45309] text-amber-50 text-[7.5px] px-3 py-2 rounded shrink-0">MUA (30G)</button>
+      </div>
+      <div class="font-pixel text-[8px] text-sky-300">TRANG BỊ TRONG TÚI (CHẠM ĐỂ GẮN CHO NHÂN VẬT ĐANG CHỌN)</div>
+      <div id="inv-gear-list" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- MÀN HÌNH 3: NHÂN VẬT -->
+    <section id="view-roster" class="hidden pixel-panel p-3.5 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-[#2a3859] pb-2">
+        <h2 class="font-pixel text-[10px] text-[#67e8f9]">🛡️ NHÂN VẬT SỞ HỮU</h2>
+        <span class="text-[15px] text-slate-400">Chạm icon xem chỉ số &amp; đồ</span>
+      </div>
+      <div id="roster-list" class="grid grid-cols-1 gap-2.5"></div>
+    </section>
+
+    <!-- MÀN HÌNH 4: INDEX -->
+    <section id="view-index" class="hidden pixel-panel p-3.5 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-[#2a3859] pb-2">
+        <h2 class="font-pixel text-[10px] text-purple-300">📖 INDEX NHÂN VẬT</h2>
+        <span class="text-[15px] text-slate-400">3 thực thể</span>
+      </div>
+      <div id="index-list" class="grid grid-cols-1 gap-2.5"></div>
+    </section>
+
+    <!-- MÀN HÌNH 5: CHIẾN ĐẤU -->
+    <div id="view-battle" class="hidden flex flex-col gap-2.5">
+      <div class="pixel-panel p-2 grid grid-cols-2 gap-1.5">
+        <button id="select-char-hero" type="button" class="pixel-btn bg-[#0284c7] text-white py-1.5 px-2 rounded text-[7px] flex items-center justify-center gap-1.5">🛡️ <span>HIỆP SĨ HERO</span></button>
+        <button id="select-char-gojo" type="button" class="pixel-btn bg-[#312e81] text-sky-200 py-1.5 px-2 rounded text-[7px] flex items-center justify-center gap-1.5">👁️ <span>GOJO SATORU</span></button>
+      </div>
+
+      <section class="pixel-panel overflow-hidden flex flex-col">
+        <div id="battle-arena" class="dungeon-arena w-full h-[250px] flex flex-col justify-between px-3 py-3">
+          <div class="default-bg-layer dungeon-bricks"></div>
+          <div class="default-bg-layer dungeon-floor"></div>
+          <div class="default-bg-layer torch torch-left"><div class="torch-flame"></div></div>
+          <div class="default-bg-layer torch torch-right"><div class="torch-flame"></div></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/50 pointer-events-none z-[2]"></div>
+
+          <div class="relative z-10 flex justify-center">
+            <div class="bg-[#0b101d]/90 border-2 border-[#fbbf24]/85 rounded-full px-3.5 py-1 flex items-center gap-2">
+              <span id="turn-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="ui-turn-text" class="font-pixel text-[9px] text-[#fbbf24]">LƯỢT CỦA BẠN</span>
+            </div>
+          </div>
+
+          <div id="hero-shield-badge" class="hidden absolute top-11 left-3 z-20 bg-sky-900/90 border border-sky-400 rounded px-2 py-0.5 font-pixel text-[7px] text-sky-200">🛡️ -50% DMG</div>
+
+          <div class="relative z-10 flex items-end justify-between px-1 pb-1">
+            <div id="hero-stage" class="flex flex-col items-center w-[42%]">
+              <div id="hero-sprite-wrap" class="relative w-28 h-28 flex items-end justify-center">
+                <img id="hero-img" alt="Hiệp sĩ Hero" class="pixelated max-w-full max-h-full object-contain idle-bob drop-shadow-[0_6px_6px_rgba(0,0,0,0.8)]" />
+              </div>
+              <div class="w-20 h-3 bg-black/60 rounded-full blur-[2px] -mt-1.5 mb-1.5"></div>
+              <div class="w-full bg-[#0a111f]/90 border-2 border-[#22d3ee] rounded px-2 py-1 text-center">
+                <div id="stage-hero-name" class="font-pixel text-[8px] text-[#67e8f9] truncate">HIỆP SĨ HERO</div>
+                <div class="font-pixel text-[7px] text-slate-200 mt-0.5">Lv.<span id="stage-hero-lv">1</span></div>
+              </div>
+            </div>
+
+            <div class="font-pixel text-[18px] text-slate-200/85 self-center mb-10 drop-shadow-[2px_2px_0_#000]">VS</div>
+
+            <div id="enemy-stage" class="flex flex-col items-center w-[42%]">
+              <div id="enemy-sprite-wrap" class="relative w-28 h-28 flex items-end justify-center">
+                <img id="enemy-img" alt="Quái vật" class="pixelated max-w-full max-h-full object-contain idle-bob drop-shadow-[0_6px_6px_rgba(0,0,0,0.8)]" />
+              </div>
+              <div class="w-20 h-3 bg-black/60 rounded-full blur-[2px] -mt-1.5 mb-1.5"></div>
+              <div class="w-full bg-[#1a0d16]/90 border-2 border-[#fb7185] rounded px-2 py-1 text-center">
+                <div id="stage-enemy-name" class="font-pixel text-[8px] text-[#fda4af] truncate">YÊU TINH XANH</div>
+                <div class="font-pixel text-[7px] text-slate-200 mt-0.5">Lv.<span id="stage-enemy-lv">2</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pixel-panel p-2.5 flex flex-col gap-2">
+        <div id="controls-hero" class="grid grid-cols-2 gap-2">
+          <button id="btn-attack" type="button" class="pixel-btn bg-[#dc2626] text-white py-2.5 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">⚔️ TẤN CÔNG</span><span class="font-sans text-[11px] text-rose-100">Đòn đánh thường</span></button>
+          <button id="btn-fire" type="button" class="pixel-btn bg-[#ea580c] text-white py-2.5 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">🔥 CHÉM LỬA</span><span class="font-sans text-[11px] text-orange-100">-15 MP • 1.8x ATK</span></button>
+          <button id="btn-heal" type="button" class="pixel-btn bg-[#059669] text-white py-2.5 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">💚 HỒI MÁU</span><span class="font-sans text-[11px] text-emerald-100">-12 MP • +45% HP</span></button>
+          <button id="btn-defend" type="button" class="pixel-btn bg-[#0284c7] text-white py-2.5 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">🛡️ PHÒNG THỦ</span><span class="font-sans text-[11px] text-sky-100">-50% DMG • +10 MP</span></button>
+        </div>
+
+        <div id="controls-gojo" class="hidden grid-cols-2 gap-2">
+          <button id="btn-gojo-attack" type="button" class="pixel-btn bg-[#2563eb] text-white py-2 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">👊 ĐÁNH THƯỜNG</span><span class="font-sans text-[11px] text-blue-100">1.0x ATK</span></button>
+          <button id="btn-gojo-blue" type="button" class="pixel-btn bg-[#0284c7] text-white py-2 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">🔵 THƯƠNG (BLUE)</span><span class="font-sans text-[11px] text-sky-100">-15 MP • 1.8x ATK</span></button>
+          <button id="btn-gojo-red" type="button" class="pixel-btn bg-[#dc2626] text-white py-2 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">🔴 HÁCH (RED)</span><span class="font-sans text-[11px] text-rose-100">-22 MP • 2.3x ATK</span></button>
+          <button id="btn-gojo-purple" type="button" class="pixel-btn bg-[#7e22ce] text-white py-2 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[8px]">🟣 HƯ THỨC: TỬ</span><span class="font-sans text-[11px] text-purple-100">-35 MP • 3.2x ATK</span></button>
+          <button id="btn-gojo-domain" type="button" class="pixel-btn bg-[#1e1b4b] text-indigo-200 py-2 px-2 rounded flex flex-col items-center gap-0.5"><span class="text-[7.5px]">🌌 VÔ LƯỢNG KHÔNG XỨ</span><span class="font-sans text-[11px] text-indigo-100">-45 MP • Choáng 1 lượt</span></button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-gojo-heal" type="button" class="pixel-btn bg-[#059669] text-white py-2 px-1 rounded flex flex-col items-center gap-0.5"><span class="text-[7px]">✨ ĐẢO NGƯỢC</span><span class="font-sans text-[10px]">-15 MP</span></button>
+            <button id="btn-gojo-infinity" type="button" class="pixel-btn bg-[#0ea5e9] text-white py-2 px-1 rounded flex flex-col items-center gap-0.5"><span class="text-[7px]">♾️ VÔ HẠN</span><span class="font-sans text-[10px]">-75% DMG</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-potion" type="button" class="pixel-btn bg-[#7c3aed] text-white py-2 px-2 rounded text-[8px]">🧪 BÌNH MÁU (x<span id="ui-potions">3</span>)</button>
+          <button id="btn-buy-potion" type="button" class="pixel-btn bg-[#b45309] text-amber-50 py-2 px-2 rounded text-[7px]">🛒 MUA BÌNH (30G)</button>
+        </div>
+
+        <div id="latest-log" class="bg-[#090e1a] border border-[#25314f] rounded px-2.5 py-1.5 text-[16px] text-[#fbbf24] truncate">⚔️ Sẵn sàng chiến đấu!</div>
+      </section>
+
+      <!-- HERO / GOJO STATS CARD -->
+      <section class="pixel-panel p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button type="button" data-inspect-active="1" class="inspect-active-btn w-8 h-8 rounded bg-[#0c1220] border-2 border-[#22d3ee]/70 flex items-center justify-center overflow-hidden p-0.5 shrink-0 cursor-pointer" title="Xem chỉ số & trang bị">
+              <img id="hero-card-icon" alt="Avatar" class="pixelated w-full h-full object-contain hidden" />
+              <span id="hero-card-emoji" class="text-base leading-none">🛡️</span>
+            </button>
+            <span id="hero-card-name" class="font-pixel text-[9px] text-[#67e8f9]">HIỆP SĨ (HERO)</span>
+          </div>
+          <span class="font-pixel text-[9px] text-[#fbbf24]">LV <span id="hero-lv">1</span></span>
+        </div>
+        <div><div class="flex justify-between text-[16px] leading-none mb-0.5"><span class="text-[#fb7185] font-bold">HP</span><span id="hero-hp-text">120 / 120</span></div><div class="w-full h-3 bg-[#090d16] border border-[#2d3b5c] rounded-sm overflow-hidden"><div id="hero-hp-bar" class="h-full bg-gradient-to-r from-[#e11d48] to-[#fb7185] transition-all duration-300" style="width: 100%"></div></div></div>
+        <div><div class="flex justify-between text-[16px] leading-none mb-0.5"><span class="text-[#22d3ee] font-bold">MP</span><span id="hero-mp-text">50 / 50</span></div><div class="w-full h-2.5 bg-[#090d16] border border-[#2d3b5c] rounded-sm overflow-hidden"><div id="hero-mp-bar" class="h-full bg-gradient-to-r from-[#0284c7] to-[#22d3ee] transition-all duration-300" style="width: 100%"></div></div></div>
+        <div><div class="flex justify-between text-[14px] leading-none mb-0.5 text-[#c084fc]"><span>EXP</span><span id="hero-exp-text">0 / 100</span></div><div class="w-full h-2 bg-[#090d16] border border-[#2d3b5c] rounded-sm overflow-hidden"><div id="hero-exp-bar" class="h-full bg-gradient-to-r from-[#7e22ce] to-[#c084fc] transition-all duration-300" style="width: 0%"></div></div></div>
+        <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+          <div class="bg-[#0e1424] border border-[#2f3e61] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">ATK</div><div id="hero-atk" class="font-pixel text-[9px] text-[#fbbf24] mt-1">22</div></div>
+          <div class="bg-[#0e1424] border border-[#2f3e61] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">DEF</div><div id="hero-def" class="font-pixel text-[9px] text-[#38bdf8] mt-1">8</div></div>
+          <div class="bg-[#0e1424] border border-[#2f3e61] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">CRIT%</div><div id="hero-crit" class="font-pixel text-[9px] text-[#fb923c] mt-1">15%</div></div>
+          <div class="bg-[#0e1424] border border-[#2f3e61] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">SPD</div><div id="hero-spd" class="font-pixel text-[9px] text-[#4ade80] mt-1">12</div></div>
+        </div>
+      </section>
+
+      <!-- ENEMY STATS CARD -->
+      <section class="pixel-panel p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button type="button" data-inspect="goblin" class="inspect-char-btn w-8 h-8 rounded bg-[#1a0d16] border-2 border-[#fb7185]/70 flex items-center justify-center overflow-hidden p-0.5 shrink-0 cursor-pointer" title="Xem chỉ số & trang bị">
+              <img id="enemy-card-icon" alt="Enemy Avatar" class="pixelated w-full h-full object-contain hidden" />
+              <span id="enemy-card-emoji" class="text-base leading-none">👹</span>
+            </button>
+            <span id="enemy-name" class="font-pixel text-[9px] text-[#fb7185]">YÊU TINH XANH</span>
+          </div>
+          <span class="font-pixel text-[9px] text-[#fda4af]">LV <span id="enemy-lv">2</span></span>
+        </div>
+        <div><div class="flex justify-between text-[16px] leading-none mb-0.5"><span class="text-[#f97316] font-bold">HP</span><span id="enemy-hp-text">105 / 105</span></div><div class="w-full h-3 bg-[#090d16] border border-[#2d3b5c] rounded-sm overflow-hidden"><div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-[#ea580c] to-[#f97316] transition-all duration-300" style="width: 100%"></div></div></div>
+        <div><div class="flex justify-between text-[16px] leading-none mb-0.5"><span class="text-[#38bdf8] font-bold">MP</span><span id="enemy-mp-text">28 / 28</span></div><div class="w-full h-2.5 bg-[#090d16] border border-[#2d3b5c] rounded-sm overflow-hidden"><div id="enemy-mp-bar" class="h-full bg-gradient-to-r from-[#0369a1] to-[#38bdf8] transition-all duration-300" style="width: 100%"></div></div></div>
+        <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+          <div class="bg-[#160f1a] border border-[#523044] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">ATK</div><div id="enemy-atk" class="font-pixel text-[9px] text-[#fb7185] mt-1">15</div></div>
+          <div class="bg-[#160f1a] border border-[#523044] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">DEF</div><div id="enemy-def" class="font-pixel text-[9px] text-[#38bdf8] mt-1">5</div></div>
+          <div class="bg-[#160f1a] border border-[#523044] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">CRIT%</div><div id="enemy-crit" class="font-pixel text-[9px] text-[#fb923c] mt-1">11%</div></div>
+          <div class="bg-[#160f1a] border border-[#523044] rounded py-1"><div class="text-[12px] text-slate-400 leading-none">SPD</div><div id="enemy-spd" class="font-pixel text-[9px] text-[#4ade80] mt-1">10</div></div>
+        </div>
+      </section>
+
+      <section class="pixel-panel p-2.5">
+        <div class="font-pixel text-[8px] text-[#fbbf24] mb-1.5">📜 NHẬT KÝ CHIẾN ĐẤU</div>
+        <div id="battle-log" class="custom-scroll bg-[#090e1a] border border-[#25314f] rounded p-2 h-24 overflow-y-auto flex flex-col gap-1 text-[15px] leading-snug"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- MODAL: HỒ SƠ NHÂN VẬT -->
+  <div id="char-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-[410px] max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-3 bg-[#101728] border-b-2 border-[#2d3c61] flex items-center justify-between">
+        <h2 id="char-modal-title" class="font-pixel text-[9px] text-[#fbbf24]">HỒ SƠ NHÂN VẬT</h2>
+        <button id="btn-close-char-modal" type="button" class="pixel-btn bg-rose-600 text-white text-[8px] px-2.5 py-1 rounded">X</button>
+      </div>
+      <div id="char-modal-body" class="custom-scroll flex-1 overflow-y-auto p-3 flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NẠP ẢNH & KHUNG HÌNH (FRAME) CHUNG -->
+  <div id="media-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-[425px] max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-3 bg-[#101728] border-b-2 border-[#2d3c61] flex items-center justify-between">
+        <h2 class="font-pixel text-[9px] text-cyan-300">🖼️ ẢNH &amp; KHUNG HÌNH (FRAME)</h2>
+        <button id="btn-close-media" type="button" class="pixel-btn bg-rose-600 text-white text-[8px] px-2.5 py-1 rounded">X</button>
+      </div>
+      <div id="media-slot-list" class="custom-scroll flex-1 overflow-y-auto p-3 flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GOJO -->
+  <div id="gojo-media-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-[420px] max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-3 bg-[#101728] border-b-2 border-[#2d3c61] flex items-center justify-between">
+        <h2 class="font-pixel text-[9px] text-sky-300">⚡ GOJO SATORU • ẢNH &amp; GIF CHIÊU</h2>
+        <button id="btn-close-gojo-media" type="button" class="pixel-btn bg-rose-600 text-white text-[8px] px-2.5 py-1 rounded">X</button>
+      </div>
+      <div id="gojo-slot-list" class="custom-scroll flex-1 overflow-y-auto p-3 flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE -->
+  <div id="backup-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="pixel-panel w-full max-w-[390px] flex flex-col overflow-hidden">
+      <div class="p-3 bg-[#101728] border-b-2 border-[#2d3c61] flex items-center justify-between">
+        <h2 class="font-pixel text-[9px] text-[#fbbf24]">💾 LƯU / TẢI SAVE (.JSON)</h2>
+        <button id="btn-close-backup" type="button" class="pixel-btn bg-rose-600 text-white text-[8px] px-2.5 py-1 rounded">X</button>
+      </div>
+      <div class="p-3 flex flex-col gap-3">
+        <label class="flex items-center justify-between bg-[#0e1526] border border-[#2a3859] rounded px-3 py-2 text-[16px] cursor-pointer">
+          <span>Pixelated (sắc nét)</span>
+          <input type="checkbox" id="toggle-pixelated" checked class="accent-[#0f766e] w-4 h-4" />
+        </label>
+        <p class="text-[14px] text-slate-300 leading-snug">Dữ liệu, trang bị, ảnh/GIF và dải frame được lưu trong <b>IndexedDB</b>.</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btn-export-save" type="button" class="pixel-btn bg-emerald-700 text-white text-[8px] py-2.5 px-3 rounded">⬇️ XUẤT FILE SAVE (.JSON)</button>
+          <label class="pixel-btn bg-sky-700 text-white text-[8px] py-2.5 px-3 rounded text-center block">⬆️ NHẬP FILE SAVE (.JSON)<input type="file" id="input-import-save" accept=".json,application/json" class="hidden" /></label>
+          <button id="btn-reset-save" type="button" class="pixel-btn bg-rose-800 text-rose-100 text-[8px] py-2.5 px-3 rounded">🗑️ XÓA SAVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN XÓA -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-black/85 z-[60] flex items-center justify-center p-4">
+    <div class="pixel-panel w-full max-w-[350px] p-4 text-center flex flex-col gap-3 border-rose-500">
+      <div class="text-3xl">🗑️</div>
+      <h3 class="font-pixel text-[10px] text-[#fb7185]">BẠN MUỐN XÓA GÌ?</h3>
+      <div class="flex flex-col gap-2">
+        <button id="btn-confirm-reset-progress" type="button" class="pixel-btn bg-amber-600 text-white text-[8px] py-2.5 rounded">CHỈ XÓA TIẾN TRÌNH (GIỮ ẢNH)</button>
+        <button id="btn-confirm-reset-all" type="button" class="pixel-btn bg-rose-700 text-white text-[8px] py-2.5 rounded">XÓA TẤT CẢ (TIẾN TRÌNH + ẢNH)</button>
+        <button id="btn-cancel-reset" type="button" class="pixel-btn bg-slate-700 text-white text-[8px] py-2 rounded">HỦY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GAME OVER -->
+  <div id="gameover-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div class="pixel-panel w-full max-w-[340px] p-5 text-center flex flex-col gap-3 border-rose-500">
+      <div class="text-4xl">💀</div>
+      <h2 class="font-pixel text-[12px] text-[#fb7185]">BẠN ĐÃ GỤC NGÃ</h2>
+      <p class="text-[18px] text-slate-300">Wave đạt được: <b class="text-[#fbbf24]" id="go-wave">1</b><br />Cấp độ: <b class="text-[#22d3ee]">Lv.<span id="go-lv">1</span></b> • Vàng: <b class="text-[#fbbf24]" id="go-gold">0</b></p>
+      <button id="btn-go-restart" type="button" class="pixel-btn bg-rose-600 text-white text-[10px] py-2.5 rounded">CHƠI LẠI</button>
+    </div>
+  </div>
+
+  <script src="./storage.js"></script>
+  <script src="./vfx-engine.js"></script>
+  <script src="./game-core.js"></script>
+  <script src="./ui-app.js"></script>
+</body>
+</html>
