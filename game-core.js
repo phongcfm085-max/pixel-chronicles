@@ -2,11 +2,30 @@
   'use strict';
   const PC = window.PC;
 
-  function getActiveCharKey() { return PC.state.activeChar === 'gojo' ? 'gojo' : 'hero'; }
+  function getActiveCharKey() {
+    if (PC.state.activeChar === 'gojo') return 'gojo';
+    if (PC.state.activeChar === 'sukuna') return 'sukuna';
+    return 'hero';
+  }
   function getActiveCharObj() { return PC.state[getActiveCharKey()]; }
-  function getActiveAttackKey() { return PC.state.activeChar === 'gojo' ? 'gojoAttack' : 'heroAttack'; }
-  function getActiveHurtKey() { return PC.state.activeChar === 'gojo' ? 'gojoHurt' : 'heroHurt'; }
-  function getActiveFallbackSvg() { return PC.state.activeChar === 'gojo' ? PC.GOJO_SVG : PC.HERO_SVG; }
+  function getActiveAttackKey() {
+    const k = getActiveCharKey();
+    if (k === 'gojo') return 'gojoAttack';
+    if (k === 'sukuna') return 'sukunaAttack';
+    return 'heroAttack';
+  }
+  function getActiveHurtKey() {
+    const k = getActiveCharKey();
+    if (k === 'gojo') return 'gojoHurt';
+    if (k === 'sukuna') return 'sukunaHurt';
+    return 'heroHurt';
+  }
+  function getActiveFallbackSvg() {
+    const k = getActiveCharKey();
+    if (k === 'gojo') return PC.GOJO_SVG;
+    if (k === 'sukuna') return PC.SUKUNA_SVG || PC.HERO_SVG;
+    return PC.HERO_SVG;
+  }
 
   function getGearBonus(charKey) {
     const bonus = { hp: 0, atk: 0, def: 0, crit: 0, spd: 0 };
@@ -89,19 +108,41 @@
           PC.ui.addLog(`🌌 VÔ LƯỢNG KHÔNG XỨ! ${e.name} bị choáng & nhận ${res.dmg}!`, 'text-cyan-300');
         } finally { PC.ui.updateUI(); afterHero(); }
       }, 420);
-    } else if (type === 'heal' || type === 'gojo_heal') {
+    }
+    else if (type === 'sukuna_cleave') { h.mp = Math.max(0, h.mp - 15); dealDmg(1.9, 10, 1, () => PC.vfx.playFramesOrImageOverlay('enemy-sprite-wrap', 'sukunaCleaveVfx', '#f97316', 600), 220, '🩸', '#f97316'); }
+    else if (type === 'sukuna_dismantle') { h.mp = Math.max(0, h.mp - 20); dealDmg(2.2, 14, 1, () => PC.vfx.playFramesOrImageOverlay('enemy-sprite-wrap', 'sukunaDismantleVfx', '#f43f5e', 620), 220, '✂️', '#fb7185'); }
+    else if (type === 'sukuna_fuga') { h.mp = Math.max(0, h.mp - 30); dealDmg(2.8, 20, 0.5, () => PC.vfx.playFramesOrImageOverlay('enemy-sprite-wrap', 'sukunaFugaVfx', '#fb923c', 650), 260, '🏹', '#fdba74'); }
+    else if (type === 'sukuna_domain') {
+      h.mp = Math.max(0, h.mp - 50); PC.vfx.playDomainVfx(); PC.sfx.domain();
+      setTimeout(() => {
+        try {
+          const res = calcDmg(eff.atk, 0, eff.crit + 35, 2.4);
+          e.hp = Math.max(0, e.hp - res.dmg); s.enemyStunned = true;
+          PC.vfx.flashHit('enemy-sprite-wrap'); PC.vfx.spawnSparks('enemy-sprite-wrap', '#ef4444'); PC.vfx.shakeArena();
+          PC.vfx.floatText('enemy-sprite-wrap', `CHOÁNG! -${res.dmg}`, '#ef4444', '14px');
+          PC.ui.addLog(`⛩️ ÁC MA ĐIỆN TỪ! ${e.name} bị choáng & nhận ${res.dmg}!`, 'text-rose-300');
+        } finally { PC.ui.updateUI(); afterHero(); }
+      }, 420);
+    }
+    else if (type === 'heal' || type === 'gojo_heal' || type === 'sukuna_heal') {
       const isGojoHeal = type === 'gojo_heal';
-      h.mp = Math.max(0, h.mp - (isGojoHeal ? 15 : 12));
-      const amt = Math.round(eff.maxHp * (isGojoHeal ? 0.55 : 0.45)); h.hp = Math.min(eff.maxHp, h.hp + amt);
-      PC.sfx.heal(); PC.vfx.playHealVfx('hero-sprite-wrap', isGojoHeal ? 'gojoHealVfx' : 'healVfx');
+      const isSukunaHeal = type === 'sukuna_heal';
+      h.mp = Math.max(0, h.mp - (isGojoHeal || isSukunaHeal ? 15 : 12));
+      const amt = Math.round(eff.maxHp * (isGojoHeal ? 0.55 : isSukunaHeal ? 0.5 : 0.45)); h.hp = Math.min(eff.maxHp, h.hp + amt);
+      PC.sfx.heal(); PC.vfx.playHealVfx('hero-sprite-wrap', isGojoHeal ? 'gojoHealVfx' : isSukunaHeal ? 'sukunaHealVfx' : 'healVfx');
       PC.vfx.floatText('hero-sprite-wrap', `+${amt} HP`, '#4ade80', '13px');
       PC.ui.updateUI(); PC.saveGameState(); setTimeout(enemyTurn, 580);
-    } else if (type === 'defend' || type === 'gojo_infinity') {
+    }
+    else if (type === 'defend' || type === 'gojo_infinity' || type === 'sukuna_guard') {
       const isInf = type === 'gojo_infinity';
-      s.heroDefending = true; s.heroDefendFactor = isInf ? 0.25 : 0.5; h.mp = Math.min(h.maxMp, h.mp + 10); PC.sfx.defend();
-      PC.vfx.floatText('hero-sprite-wrap', '+10 MP', '#22d3ee', '12px');
+      const isSukunaGuard = type === 'sukuna_guard';
+      s.heroDefending = true; s.heroDefendFactor = isInf ? 0.25 : isSukunaGuard ? 0.3 : 0.5;
+      const mpGain = isSukunaGuard ? 12 : 10;
+      h.mp = Math.min(h.maxMp, h.mp + mpGain); PC.sfx.defend();
+      PC.vfx.floatText('hero-sprite-wrap', `+${mpGain} MP`, '#22d3ee', '12px');
       PC.ui.updateUI(); PC.saveGameState(); setTimeout(enemyTurn, 580);
-    } else if (type === 'potion') {
+    }
+    else if (type === 'potion') {
       s.potions = Math.max(0, s.potions - 1);
       const amt = Math.round(eff.maxHp * 0.6); h.hp = Math.min(eff.maxHp, h.hp + amt);
       PC.sfx.heal(); PC.vfx.playHealVfx('hero-sprite-wrap', 'healVfx');
@@ -158,7 +199,7 @@
 
   function exportSaveFile() {
     const s = PC.state;
-    const blob = new Blob([JSON.stringify({ app: 'PIXEL_CHRONICLES', version: 4, pixelatedMode: PC.isPixelated, gameState: { wave: s.wave, gold: s.gold, potions: s.potions, activeChar: s.activeChar, hero: s.hero, gojo: s.gojo, equipment: s.equipment, enemy: s.enemy }, assets: PC.assets, frameSets: PC.frameSets })], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'PIXEL_CHRONICLES', version: 5, pixelatedMode: PC.isPixelated, gameState: { wave: s.wave, gold: s.gold, potions: s.potions, activeChar: s.activeChar, hero: s.hero, gojo: s.gojo, sukuna: s.sukuna, equipment: s.equipment, enemy: s.enemy }, assets: PC.assets, frameSets: PC.frameSets })], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'pixel_chronicles_save.json';
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
   }
@@ -173,10 +214,10 @@
         if (p.frameSets) { for (const k of PC.ALL_ASSET_KEYS) { if (p.frameSets[k]) { PC.frameSets[k] = p.frameSets[k]; await PC.idbPut(PC.STORE_ASSETS, k + '__frames', PC.frameSets[k]); } } }
         if (p.gameState) {
           const def = PC.getDefaultState(); const gs = p.gameState;
-          PC.state = { ...def, ...gs, hero: { ...def.hero, ...(gs.hero || {}) }, gojo: { ...def.gojo, ...(gs.gojo || {}) }, equipment: { ...def.equipment, ...(gs.equipment || {}) }, enemy: gs.enemy || buildEnemy(gs.wave || 1), turn: 'player', heroDefending: false };
+          PC.state = { ...def, ...gs, hero: { ...def.hero, ...(gs.hero || {}) }, gojo: { ...def.gojo, ...(gs.gojo || {}) }, sukuna: { ...def.sukuna, ...(gs.sukuna || {}) }, equipment: { ...def.equipment, ...(gs.equipment || {}) }, enemy: gs.enemy || buildEnemy(gs.wave || 1), turn: 'player', heroDefending: false };
           document.getElementById('gameover-modal').classList.add('hidden');
         }
-        PC.vfx.applyAllAssets(); PC.ui.updateUI(); PC.ui.renderInventoryView(); PC.ui.renderRosterAndIndex(); PC.ui.renderGeneralSlots(); PC.ui.renderGojoSlots(); await PC.saveGameState();
+        PC.vfx.applyAllAssets(); PC.ui.updateUI(); PC.ui.renderInventoryView(); PC.ui.renderRosterAndIndex(); PC.ui.renderGeneralSlots(); PC.ui.renderGojoSlots(); if (PC.ui.renderSukunaSlots) PC.ui.renderSukunaSlots(); await PC.saveGameState();
       } catch (err) { PC.setSaveBadge('Lỗi file Save!', 'warn'); }
     };
     reader.readAsText(file);
@@ -195,14 +236,14 @@
       const saved = await PC.idbGet(PC.STORE_STATE, 'gameState');
       if (saved && saved.hero) {
         const def = PC.getDefaultState();
-        PC.state = { ...def, ...saved, hero: { ...def.hero, ...(saved.hero || {}) }, gojo: { ...def.gojo, ...(saved.gojo || {}) }, equipment: { ...def.equipment, ...(saved.equipment || {}) }, enemy: saved.enemy || buildEnemy(saved.wave || 1), turn: 'player', heroDefending: false };
+        PC.state = { ...def, ...saved, hero: { ...def.hero, ...(saved.hero || {}) }, gojo: { ...def.gojo, ...(saved.gojo || {}) }, sukuna: { ...def.sukuna, ...(saved.sukuna || {}) }, equipment: { ...def.equipment, ...(saved.equipment || {}) }, enemy: saved.enemy || buildEnemy(saved.wave || 1), turn: 'player', heroDefending: false };
         if (saved.pixelatedMode !== undefined) { PC.isPixelated = Boolean(saved.pixelatedMode); document.getElementById('toggle-pixelated').checked = PC.isPixelated; }
         restored = true;
       }
       PC.setSaveBadge('Đã lưu ✓', 'ok');
     }
     if (!restored) {
-      try { const raw = localStorage.getItem(PC.LS_BACKUP_KEY); if (raw) { const b = JSON.parse(raw); const def = PC.getDefaultState(); PC.state = { ...def, ...b, hero: { ...def.hero, ...(b.hero || {}) }, gojo: { ...def.gojo, ...(b.gojo || {}) }, equipment: { ...def.equipment, ...(b.equipment || {}) }, turn: 'player', heroDefending: false }; restored = true; PC.setSaveBadge('Đã lưu ✓', 'ok'); } } catch (e) {}
+      try { const raw = localStorage.getItem(PC.LS_BACKUP_KEY); if (raw) { const b = JSON.parse(raw); const def = PC.getDefaultState(); PC.state = { ...def, ...b, hero: { ...def.hero, ...(b.hero || {}) }, gojo: { ...def.gojo, ...(b.gojo || {}) }, sukuna: { ...def.sukuna, ...(b.sukuna || {}) }, equipment: { ...def.equipment, ...(b.equipment || {}) }, turn: 'player', heroDefending: false }; restored = true; PC.setSaveBadge('Đã lưu ✓', 'ok'); } } catch (e) {}
     }
     if (!PC.storageAvailable && !restored) PC.setSaveBadge('Bộ nhớ tạm', 'warn');
     if (!PC.state.enemy) PC.state.enemy = buildEnemy(PC.state.wave);
